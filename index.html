@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Шинэ жилийн урилга</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b0f1d;
+  --card-bg: rgba(20, 26, 46, 0.88);
+  --ink: #f4efe6;
+  --gold: #d4af37;
+  --gold-light: #f3e5ab;
+  --burgundy: #6e1a28;
+  --emerald: #173e31;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top center, #1c2541 0%, #0b0f1d 100%);
+  color: var(--ink);
+  font: 18px/1.6 "Montserrat", sans-serif;
+  overflow-x: hidden;
+}
+
+/* ========== ЗАСВАРЛАГЧ (EDITOR) ========== */
+#editor-app {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 14px 40px;
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  #editor-app { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--card-bg);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+.panel h1 {
+  margin: 0 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 30px;
+  color: var(--gold-light);
+}
+.panel .sub {
+  font-size: 12px;
+  opacity: 0.75;
+  margin: 0 0 18px;
+}
+
+.field { margin-bottom: 13px; text-align: left; }
+.field label {
+  display: block;
+  font-size: 12px;
+  color: var(--gold-light);
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+.field input, .field textarea, .field select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+  font: 14px "Montserrat", sans-serif;
+  outline: none;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  border-color: var(--gold-light);
+}
+.field textarea { resize: vertical; min-height: 82px; line-height: 1.45; }
+
+.btn-gen {
+  width: 100%;
+  padding: 13px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #d4af37, #a67c1e);
+  color: #0b0f1d;
+  font: 600 15px "Montserrat", sans-serif;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.btn-gen:hover { filter: brightness(1.08); }
+
+#share-box {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(23, 62, 49, 0.45);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  text-align: left;
+}
+#share-box .lbl {
+  font-size: 12px;
+  color: var(--gold-light);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+#share-url {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(0,0,0,0.35);
+  color: #fff;
+  font-size: 12px;
+}
+.share-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.share-actions button, .share-actions a {
+  flex: 1;
+  padding: 9px;
+  border-radius: 8px;
+  border: 1px solid var(--gold);
+  background: rgba(212, 175, 55, 0.15);
+  color: var(--gold-light);
+  font: 500 13px "Montserrat", sans-serif;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* ========== УРИЛГА (VIEW / PREVIEW) ========== */
+#invite-view {
+  padding: env(safe-area-inset-top, 16px) 12px env(safe-area-inset-bottom, 24px);
+  text-align: center;
+}
+
+.invite-card {
+  max-width: 500px;
+  margin: 0 auto;
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(212, 175, 55, 0.08);
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.frame {
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 10px;
+  padding: 34px 18px;
+}
+
+.i-org {
+  font-family: "Montserrat", sans-serif;
+  font-size: 12px;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin: 0 0 10px;
+}
+
+.i-title {
+  font-size: 36px;
+  line-height: 1.15;
+  margin: 0 0 14px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 50%, #aa8220 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.i-h2 {
+  font-size: 23px;
+  color: var(--gold-light);
+  margin: 34px 0 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.i-h2::before, .i-h2::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.5), transparent);
+}
+
+/* Дугтуй */
+#env-wrap {
+  margin: 28px auto;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+#env-wrap.closing { opacity: 0; transform: scale(0.92) translateY(-10px); }
+#env {
+  display: block;
+  width: 100%;
+  max-width: 270px;
+  height: 170px;
+  margin: 0 auto;
+  position: relative;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: linear-gradient(145deg, #f7f1e3 0%, #e6dcc8 100%);
+  color: #141a2e;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  overflow: hidden;
+}
+#env::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 42%;
+  background: linear-gradient(180deg, #dcd0b8 0%, #c7b89c 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+#env::after {
+  content: "✉";
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--burgundy);
+  color: var(--gold-light);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  border: 2px solid var(--gold);
+}
+#env span {
+  position: absolute;
+  left: 0; right: 0; bottom: 16px;
+  font-family: "Montserrat", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #2c2416;
+}
+
+.i-body { animation: fadeInUp 0.7s ease forwards; }
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.btn {
+  font: 500 14px "Montserrat", sans-serif;
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--gold-light);
+  border: 1px solid var(--gold);
+  border-radius: 30px;
+  padding: 11px 26px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  margin: 8px 4px 4px;
+  transition: all 0.25s ease;
+}
+.btn:hover { background: var(--gold); color: #0b0f1d; }
+.btn.primary { background: var(--burgundy); color: #fff; }
+.btn.primary:hover { background: #8a2234; color: #fff; }
+
+/* Календарь */
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  font-family: "Montserrat", sans-serif;
+}
+.cal b { font-size: 11px; color: var(--gold-light); padding-bottom: 4px; }
+.cal i {
+  font-style: normal;
+  font-size: 13px;
+  padding: 7px 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(244, 239, 230, 0.65);
+}
+.cal i.blank { background: none; }
+.cal i.day {
+  background: linear-gradient(135deg, #a82034, #6e1a28);
+  color: #fff;
+  font-weight: 700;
+  border: 1.5px solid var(--gold-light);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.6);
+  transform: scale(1.06);
+}
+
+/* Хөтөлбөр */
+.timeline {
+  text-align: left;
+  max-width: 310px;
+  margin: 0 auto 12px;
+  list-style: none;
+  padding: 0;
+  font-size: 18px;
+}
+.timeline li {
+  display: flex;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px dashed rgba(212, 175, 55, 0.2);
+}
+.timeline li:last-child { border-bottom: 0; }
+.timeline .time {
+  color: var(--gold);
+  font-family: "Montserrat", sans-serif;
+  font-size: 13px;
+  min-width: 46px;
+}
+
+.dress {
+  display: inline-block;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--gold-light);
+  background: rgba(212, 175, 55, 0.08);
+  padding: 6px 16px;
+  border-radius: 20px;
+}
+
+/* Тоолуур */
+.count {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0;
+}
+.count span {
+  flex: 1;
+  border-radius: 10px;
+  padding: 10px 4px;
+  background: linear-gradient(180deg, rgba(110, 26, 40, 0.9), rgba(66, 15, 24, 0.9));
+  border-top: 3px solid var(--gold);
+  font-family: "Montserrat", sans-serif;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.count span:nth-child(even) {
+  background: linear-gradient(180deg, rgba(23, 62, 49, 0.9), rgba(14, 38, 30, 0.9));
+}
+.count b {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 30px;
+  color: var(--gold-light);
+  line-height: 1.1;
+}
+
+.snow {
+  position: fixed;
+  top: -20px;
+  color: #fff;
+  opacity: 0.55;
+  pointer-events: none;
+  animation: fall linear infinite;
+  z-index: -1;
+}
+@keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ЗАСВАРЛАГЧ ХЭСЭГ (Зөвхөн линк үүсгэхэд харагдана) -->
+<div id="editor-app" hidden>
+  <div class="panel">
+    <h1>Урилга бүтээгч</h1>
+    <p class="sub">Мэдээллээ бөглөөд «Линк үүсгэх» дарж хүмүүс рүүгээ шууд илгээгээрэй.</p>
+
+    <div class="field">
+      <label>Байгууллагын / Зохион байгуулагчийн нэр</label>
+      <input id="in-org" value="«Байгууллагын нэр» ХХК">
+    </div>
+    <div class="field">
+      <label>Урилгын гарчиг</label>
+      <input id="in-title" value="Шинэ жилийн үдэшлэгийн урилга">
+    </div>
+    <div class="field">
+      <label>Мэндчилгээний үг</label>
+      <textarea id="in-msg">Өнгөрч буй оныг үдэж, ирж буй оныг хамтдаа угтах баярын үдэшлэгт Таныг хүндэтгэн урьж байна.</textarea>
+    </div>
+    <div class="field">
+      <label>Огноо ба цаг</label>
+      <input id="in-date" type="datetime-local" value="2026-12-29T18:00">
+    </div>
+    <div class="field">
+      <label>Байршил (Google Maps дээр хайгдана)</label>
+      <input id="in-place" value="Улаанбаатар хот, Шангри-Ла">
+    </div>
+    <div class="field">
+      <label>Хөтөлбөр (Мөр бүрд: Цаг - Үйл ажиллагаа)</label>
+      <textarea id="in-prog">18:00 - Зочид хүлээн авах
+19:00 - Нээлт, мэндчилгээ
+20:00 - Зоог, шагнал гардуулах
+21:00 - Бүжиг, тоглоом</textarea>
+    </div>
+    <div class="field">
+      <label>Хувцаслалт (Dress code)</label>
+      <input id="in-dress" value="албан ёсны, сонгодог">
+    </div>
+    <div class="field">
+      <label>Google Form линк (Очно / Боломжгүй бүртгэх)</label>
+      <input id="in-form" placeholder="https://docs.google.com/forms/d/e/.../viewform">
+    </div>
+    <div class="field">
+      <label>YouTube дууны линк (хоосон байвал Jingle Bells тоглоно)</label>
+      <input id="in-yt" placeholder="https://www.youtube.com/watch?v=...">
+    </div>
+
+    <button class="btn-gen" id="btn-gen">Урилгын линк үүсгэх</button>
+
+    <div id="share-box" hidden>
+      <div class="lbl">✓ Хүмүүс рүү явуулах бэлэн линк:</div>
+      <input id="share-url" readonly>
+      <div class="share-actions">
+        <button id="btn-copy">Хуулах</button>
+        <a id="btn-open" target="_blank" rel="noopener">Нээж үзэх</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- БАРУУН ТАЛ: ШУУД ХАРАГДАЦ (PREVIEW) -->
+  <div>
+    <div id="preview-mount"></div>
+  </div>
+</div>
+
+<!-- ЗОЧДЫН ХАРАХ УРИЛГА (Линкээр ороход шууд харагдана) -->
+<div id="invite-view" hidden>
+  <div id="guest-mount"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// Мэдээллийг URL-д кодлох / тайлах (UTF-8 Монгол үсэгтэй бүрэн ажиллана)
+function encodeData(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function decodeData(str) {
+  let s = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  const bin = atob(s);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function getYtId(url) {
+  if (!url) return null;
+  const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+
+// Хөгжим тоглуулах (YouTube эсвэл Jingle Bells)
+let ac;
+function playNote(ctx, freq, start, dur, vol = 0.12) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.001, start);
+  g.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(start); o.stop(start + dur);
+}
+function playSynth() {
+  try {
+    if (ac) { ac.close().catch(()=>{}); ac = null; }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    ac = new AudioCtx();
+    let t = ac.currentTime + 0.1, b = 0.28;
+    const m = [
+      [659.25,1],[659.25,1],[659.25,2],[659.25,1],[659.25,1],[659.25,2],
+      [659.25,1],[783.99,1],[523.25,1.5],[587.33,.5],[659.25,4],
+      [698.46,1],[698.46,1],[698.46,1.5],[698.46,.5],
+      [698.46,1],[659.25,1],[659.25,1],[659.25,.5],[659.25,.5],
+      [659.25,1],[587.33,1],[587.33,1],[659.25,1],[587.33,2],[783.99,2]
+    ];
+    m.forEach(([f, len]) => {
+      playNote(ac, f, t, len * b * 0.95, 0.14);
+      playNote(ac, f * 0.5, t, len * b * 1.1, 0.06);
+      t += len * b;
+    });
+  } catch (e) {}
+}
+
+// Календарь үүсгэх (зөвхөн сонгосон өдрийг тодруулна)
+function buildCalHtml(dateStr) {
+  const d = new Date(dateStr);
+  if (isNaN(d)) return { title: "", html: "" };
+  const year = d.getFullYear(), month = d.getMonth(), target = d.getDate();
+  const firstDay = (new Date(year, month, 1).getDay() + 6) % 7; // Даваа = 0
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  let html = ["Да","Мя","Лх","Пү","Ба","Бя","Ня"].map(x => `<b>${x}</b>`).join("");
+  for (let i = 0; i < firstDay; i++) html += `<i class="blank"></i>`;
+  for (let i = 1; i <= daysInMonth; i++) {
+    html += `<i class="${i === target ? "day" : ""}">${i}</i>`;
+  }
+  return { title: `${year} оны ${month + 1}-р сар`, html };
+}
+
+function formatMnDate(dateStr) {
+  const d = new Date(dateStr);
+  if (isNaN(d)) return dateStr;
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${d.getFullYear()} оны ${d.getMonth() + 1} сарын ${d.getDate()}, ${hh}:${mm} цаг`;
+}
+
+// Урилгын карт зурах
+let countTimer;
+function renderInvite(mount, data, isGuest) {
+  const cal = buildCalHtml(data.date);
+  const progItems = (data.prog || "").split("\n").map(l => l.trim()).filter(Boolean).map(line => {
+    const parts = line.split("-");
+    const time = parts[0] ? parts[0].trim() : "";
+    const text = parts.slice(1).join("-").trim() || "";
+    return `<li><span class="time">${time}</span><span>${text}</span></li>`;
+  }).join("");
+
+  const rsvpHtml = data.form
+    ? `<a class="btn primary" href="${data.form}" target="_blank" rel="noopener">Очно / Боломжгүй (Бүртгүүлэх)</a>`
+    : `<button class="btn primary" onclick="alert('Таны хариуг бүртгэхийн тулд зохион байгуулагч Google Form линкээ холбоогүй байна.')">Очно</button>
+       <button class="btn" onclick="alert('Таны хариуг бүртгэхийн тулд зохион байгуулагч Google Form линкээ холбоогүй байна.')">Боломжгүй</button>`;
+
+  const safeTitle = (data.title || "").replace(/\n/g, "<br>");
+  const ytId = getYtId(data.yt);
+
+  mount.innerHTML = `
+  <div class="invite-card">
+    <div class="frame">
+      <p class="i-org">${data.org || ""} таныг урьж байна</p>
+      <h1 class="i-title">${safeTitle}</h1>
+      <p style="font-style:italic;opacity:0.9;margin:0">Эрхэм хүндэт хамт олон оо,</p>
+
+      ${isGuest ? `
+      <div id="env-wrap">
+        <button id="env" aria-label="Дугтуйг нээх"><span>Дугтуйг нээх</span></button>
+      </div>` : ""}
+
+      <div class="i-body" id="inv-body" ${isGuest ? "hidden" : ""}>
+        <p style="font-size:19px">${data.msg || ""}</p>
+
+        <h2 class="i-h2">${cal.title}</h2>
+        <div class="cal">${cal.html}</div>
+
+        <h2 class="i-h2">Хэзээ, хаана</h2>
+        <p style="font-weight:600;font-size:21px;color:var(--gold-light);margin:4px 0">${formatMnDate(data.date)}</p>
+        <p style="font-size:19px;margin:4px 0 8px">${data.place || ""}</p>
+        <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.place || "")}">Газрын зураг үзэх</a>
+
+        <h2 class="i-h2">Хөтөлбөр</h2>
+        <ul class="timeline">${progItems}</ul>
+        ${data.dress ? `<div class="dress">Хувцаслалт: ${data.dress}</div>` : ""}
+
+        <h2 class="i-h2">Үдэшлэг эхлэхэд</h2>
+        <div class="count" id="cnt"></div>
+        <div id="yt-area"></div>
+        <p><button class="btn" id="btn-music">♪ Ая тоглуулах</button></p>
+
+        <h2 class="i-h2">Хариу өгөх</h2>
+        <p style="font-size:18px">Та үдэшлэгт оролцох эсэхээ доорх товчоор дарж сонгоно уу.</p>
+        <div>${rsvpHtml}</div>
+      </div>
+    </div>
+  </div>`;
+
+  // Тоолуур
+  clearInterval(countTimer);
+  const tick = () => {
+    const el = mount.querySelector("#cnt");
+    if (!el) return;
+    let s = Math.max(0, Math.floor((new Date(data.date) - Date.now()) / 1000));
+    el.innerHTML = [
+      [s / 86400, "өдөр"], [(s / 3600) % 24, "цаг"],
+      [(s / 60) % 60, "минут"], [s % 60, "секунд"]
+    ].map(([v, n]) => `<span><b>${Math.floor(v)}</b>${n}</span>`).join("");
+  };
+  tick();
+  countTimer = setInterval(tick, 1000);
+
+  // Хөгжим товч
+  const playMusic = () => {
+    if (ytId) {
+      const ya = mount.querySelector("#yt-area");
+      if (ya) ya.innerHTML = `<iframe width="100%" style="aspect-ratio:16/9;border:0;border-radius:10px;margin:10px 0" src="https://www.youtube.com/embed/${ytId}?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    } else {
+      playSynth();
+    }
+  };
+  const mBtn = mount.querySelector("#btn-music");
+  if (mBtn) mBtn.onclick = playMusic;
+
+  // Дугтуй нээх
+  if (isGuest) {
+    const env = mount.querySelector("#env");
+    env.onclick = () => {
+      mount.querySelector("#env-wrap").classList.add("closing");
+      playMusic();
+      setTimeout(() => {
+        mount.querySelector("#env-wrap").hidden = true;
+        mount.querySelector("#inv-body").hidden = false;
+      }, 450);
+    };
+  }
+}
+
+// Цас будрах
+for (let i = 0; i < 24; i++) {
+  const f = document.createElement("span");
+  f.className = "snow";
+  f.textContent = i % 3 === 0 ? "✦" : "❄";
+  f.style.cssText = `left:${Math.random()*97}%;font-size:${8+Math.random()*11}px;animation-duration:${7+Math.random()*8}s;animation-delay:-${Math.random()*15}s`;
+  document.body.append(f);
+}
+
+// ========== АППИЙГ ЭХЛҮҮЛЭХ ==========
+const params = new URLSearchParams(location.search);
+const encoded = params.get("u");
+
+if (encoded) {
+  // ЗОЧДЫН ХАРАХ ГОРИМ
+  try {
+    const data = decodeData(encoded);
+    $("invite-view").hidden = false;
+    renderInvite($("guest-mount"), data, true);
+  } catch (e) {
+    $("editor-app").hidden = false;
+  }
+} else {
+  // ЗАСВАРЛАГЧ ГОРИМ
+  $("editor-app").hidden = false;
+  const readForm = () => ({
+    org: $("in-org").value.trim(),
+    title: $("in-title").value.trim(),
+    msg: $("in-msg").value.trim(),
+    date: $("in-date").value,
+    place: $("in-place").value.trim(),
+    prog: $("in-prog").value,
+    dress: $("in-dress").value.trim(),
+    form: $("in-form").value.trim(),
+    yt: $("in-yt").value.trim()
+  });
+
+  const updatePreview = () => renderInvite($("preview-mount"), readForm(), false);
+  ["in-org","in-title","in-msg","in-date","in-place","in-prog","in-dress","in-form","in-yt"].forEach(id => {
+    $(id).addEventListener("input", updatePreview);
+  });
+  updatePreview();
+
+  $("btn-gen").onclick = () => {
+    const base = location.origin + location.pathname;
+    const url = base + "?u=" + encodeData(readForm());
+    $("share-url").value = url;
+    $("btn-open").href = url;
+    $("share-box").hidden = false;
+  };
+  $("btn-copy").onclick = () => {
+    navigator.clipboard.writeText($("share-url").value).then(() => {
+      $("btn-copy").textContent = "Хуулагдлаа!";
+      setTimeout(() => $("btn-copy").textContent = "Хуулах", 1800);
+    });
+  };
+}
+</script>
+</body>
+</html>
